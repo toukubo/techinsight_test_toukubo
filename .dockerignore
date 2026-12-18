@@ -1,0 +1,9 @@
+# image の build には含めない。seed の CSV は compose が read-only で mount する
+data/
+docs/
+scratch/
+.git/
+**/node_modules
+**/.next
+**/__pycache__
+**/.venv
