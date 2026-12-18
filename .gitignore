@@ -1,6 +1,3 @@
-# 提供された試験データ。公開 repo に含めてよいか決まるまで追跡しない
-data/seed/articles.csv
-
 # secrets
 .env
 .env.*
