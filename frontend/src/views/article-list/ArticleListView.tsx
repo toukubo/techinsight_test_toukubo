@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { PER_PAGE, fetchArticles } from "@/entities/article/api";
-import type { ArticleList } from "@/entities/article/types";
+import type { ArticleList, SearchMode } from "@/entities/article/types";
+import { SearchBox } from "@/features/article-search/SearchBox";
+import { SearchResults } from "@/features/article-search/SearchResults";
 import { formatInTokyo } from "@/shared/lib/datetime";
 import styles from "./ArticleListView.module.css";
 
@@ -14,6 +16,9 @@ type State =
 export function ArticleListView() {
   const [page, setPage] = useState(1);
   const [state, setState] = useState<State>({ status: "loading" });
+  // The search text that was sent. Empty: the list is shown.
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<SearchMode>("semantic");
 
   useEffect(() => {
     let cancelled = false;
@@ -46,14 +51,20 @@ export function ArticleListView() {
     <main className={styles.main}>
       <h1>TechInsight</h1>
 
-      {state.status === "loading" && <p>読み込み中…</p>}
-      {state.status === "error" && (
+      <SearchBox mode={mode} onSearch={setQuery} onModeChange={setMode} />
+
+      {query !== "" && (
+        <SearchResults key={`${mode}:${query}`} q={query} mode={mode} />
+      )}
+
+      {query === "" && state.status === "loading" && <p>読み込み中…</p>}
+      {query === "" && state.status === "error" && (
         <p className={styles.error}>
           記事を取得できませんでした（{state.message}）
         </p>
       )}
 
-      {state.status === "ready" && (
+      {query === "" && state.status === "ready" && (
         <>
           <p>
             全 {total} 件（{page} / {lastPage} ページ）

@@ -41,6 +41,16 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # Makes the vectors for semantic search. It finds new and edited articles
+  # itself, every few seconds.
+  worker:
+    build: ./backend
+    command: python -m app.embedding_worker
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   frontend:
     build: ./frontend
     ports:
