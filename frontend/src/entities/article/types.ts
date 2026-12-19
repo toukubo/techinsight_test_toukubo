@@ -10,6 +10,13 @@ export type Article = {
   published_at: string;
 };
 
+// What the form sends. There is no `published_at`: the server sets it on a
+// new article and never changes it on an edit.
+export type ArticleInput = Pick<
+  Article,
+  "title" | "content" | "author" | "category"
+>;
+
 export const SEARCH_MODES = ["semantic", "keyword"] as const;
 export type SearchMode = (typeof SEARCH_MODES)[number];
 

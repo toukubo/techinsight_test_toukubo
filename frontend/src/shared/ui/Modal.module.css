@@ -1,0 +1,15 @@
+.dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid #8888;
+  border-radius: 8px;
+}
+
+.dialog::backdrop {
+  background: #0008;
+}

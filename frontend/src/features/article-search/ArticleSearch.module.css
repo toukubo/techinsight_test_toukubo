@@ -45,6 +45,18 @@
   margin: 0;
 }
 
+/* The title of a hit opens the detail view. */
+.open {
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .meta {
   font-size: 0.85rem;
   opacity: 0.75;

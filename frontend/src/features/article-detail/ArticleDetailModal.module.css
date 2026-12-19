@@ -1,0 +1,53 @@
+.title {
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.fields dt {
+  opacity: 0.75;
+}
+
+/* The body is plain text: its line breaks are kept. */
+.content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.actions button {
+  font: inherit;
+  padding: 6px 14px;
+}
+
+.actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.question {
+  margin-right: auto;
+}
+
+.danger {
+  color: #c62828;
+}
+
+.error {
+  margin-top: 12px;
+  color: #c62828;
+}

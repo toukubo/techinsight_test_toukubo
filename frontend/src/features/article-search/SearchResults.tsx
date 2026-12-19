@@ -14,11 +14,13 @@ type State =
 type Props = {
   q: string;
   mode: SearchMode;
+  // A click on a hit: the parent opens the detail view.
+  onSelect: (id: number) => void;
 };
 
 // The parent gives this component a `key` made of `q` and `mode`, so a new
 // search starts from the state "loading".
-export function SearchResults({ q, mode }: Props) {
+export function SearchResults({ q, mode, onSelect }: Props) {
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -56,7 +58,15 @@ export function SearchResults({ q, mode }: Props) {
       <ol className={styles.results}>
         {state.items.map((item) => (
           <li key={item.id} className={styles.result}>
-            <h2 className={styles.title}>{item.title}</h2>
+            <h2 className={styles.title}>
+              <button
+                type="button"
+                className={styles.open}
+                onClick={() => onSelect(item.id)}
+              >
+                {item.title}
+              </button>
+            </h2>
             <p className={styles.meta}>
               {item.author}・{item.category}・{formatInTokyo(item.published_at)}
             </p>

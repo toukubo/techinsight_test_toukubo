@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.application.articles import usecases
 from app.db import get_session
-from app.domain.article import ArticleRepository, Category
+from app.domain.article import ArticleNotFound, ArticleRepository, Category
 from app.infrastructure.article_repository import SqlArticleRepository
 from app.presentation.schemas import (
     ArticleCreate,
@@ -30,9 +30,8 @@ def get_repository(
 Repository = Annotated[ArticleRepository, Depends(get_repository)]
 
 
-def _not_built_yet() -> HTTPException:
-    # Each endpoint body is written in its own step list; until then it answers 501.
-    return HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "not built yet")
+def _not_found() -> HTTPException:
+    return HTTPException(status.HTTP_404_NOT_FOUND, "article not found")
 
 
 @router.get("", response_model=ArticleList, summary="List articles, newest first")
@@ -61,8 +60,12 @@ def list_articles(
     responses=NOT_FOUND,
     summary="Get one article",
 )
-def get_article(article_id: ArticleId) -> ArticleOut:
-    raise _not_built_yet()
+def get_article(article_id: ArticleId, repository: Repository) -> ArticleOut:
+    try:
+        article = usecases.get_article(repository, article_id)
+    except ArticleNotFound:
+        raise _not_found() from None
+    return ArticleOut.model_validate(article)
 
 
 @router.post(
@@ -71,9 +74,17 @@ def get_article(article_id: ArticleId) -> ArticleOut:
     status_code=status.HTTP_201_CREATED,
     summary="Create an article",
 )
-def create_article(body: ArticleCreate) -> ArticleOut:
+def create_article(body: ArticleCreate, repository: Repository) -> ArticleOut:
     """The new article is in search a few seconds later."""
-    raise _not_built_yet()
+    article = usecases.create_article(
+        repository,
+        title=body.title,
+        content=body.content,
+        author=body.author,
+        category=body.category,
+        published_at=body.published_at,
+    )
+    return ArticleOut.model_validate(article)
 
 
 @router.patch(
@@ -82,9 +93,17 @@ def create_article(body: ArticleCreate) -> ArticleOut:
     responses=NOT_FOUND,
     summary="Change the fields that are sent",
 )
-def update_article(article_id: ArticleId, body: ArticleUpdate) -> ArticleOut:
+def update_article(
+    article_id: ArticleId, body: ArticleUpdate, repository: Repository
+) -> ArticleOut:
     """`published_at` is never changed. A changed body is in search a few seconds later."""
-    raise _not_built_yet()
+    # A field that was left out or sent as null is not changed.
+    changes = body.model_dump(exclude_none=True)
+    try:
+        article = usecases.update_article(repository, article_id, changes)
+    except ArticleNotFound:
+        raise _not_found() from None
+    return ArticleOut.model_validate(article)
 
 
 @router.delete(
@@ -93,6 +112,9 @@ def update_article(article_id: ArticleId, body: ArticleUpdate) -> ArticleOut:
     responses=NOT_FOUND,
     summary="Delete an article",
 )
-def delete_article(article_id: ArticleId) -> None:
+def delete_article(article_id: ArticleId, repository: Repository) -> None:
     """The article leaves search at once: its vector is deleted with it."""
-    raise _not_built_yet()
+    try:
+        usecases.delete_article(repository, article_id)
+    except ArticleNotFound:
+        raise _not_found() from None

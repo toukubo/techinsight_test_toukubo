@@ -1,11 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_serializer
 
-from app.domain.article import Category
-
-# Japan has no summer time, so a fixed offset is enough (no tz database needed).
-JST = timezone(timedelta(hours=9), "Asia/Tokyo")
+from app.domain.article import JST, Category
 
 
 class ArticleCreate(BaseModel):

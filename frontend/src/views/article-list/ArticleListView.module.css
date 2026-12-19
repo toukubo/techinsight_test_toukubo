@@ -5,6 +5,26 @@
   padding: 24px 16px;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.header button {
+  font: inherit;
+  padding: 6px 14px;
+}
+
+/* The fixed line after a save. */
+.notice {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border-left: 4px solid #2e7d32;
+  background: #2e7d3222;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -18,13 +38,42 @@
   border-bottom: 1px solid #8884;
 }
 
+/* The title of a row opens the detail view. */
+.open {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .time {
   white-space: nowrap;
 }
 
 .pager {
   display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pager button {
+  font: inherit;
+  padding: 6px 14px;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter select {
+  font: inherit;
+  padding: 6px 8px;
 }
 
 .error {

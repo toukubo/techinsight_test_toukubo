@@ -1,4 +1,6 @@
-from sqlalchemy import func, select
+from datetime import datetime
+
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.orm import Session
 
 from app.domain.article import Article, Category
@@ -38,3 +40,54 @@ class SqlArticleRepository:
         items = [Article(*row) for row in self._session.execute(rows)]
         total = self._session.execute(count).scalar_one()
         return items, total
+
+    def get(self, article_id: int) -> Article | None:
+        row = self._session.execute(
+            select(*_COLUMNS).where(ArticleRow.id == article_id)
+        ).one_or_none()
+        return Article(*row) if row is not None else None
+
+    # The 3 methods below write `articles` only. The vector of an article is
+    # written by the embedding worker, and deleted by ON DELETE CASCADE.
+
+    def add(
+        self,
+        *,
+        title: str,
+        content: str,
+        author: str,
+        category: Category,
+        published_at: datetime,
+    ) -> Article:
+        row = self._session.execute(
+            insert(ArticleRow)
+            .values(
+                title=title,
+                content=content,
+                author=author,
+                category=category,
+                published_at=published_at,
+            )
+            .returning(*_COLUMNS)
+        ).one()
+        self._session.commit()
+        return Article(*row)
+
+    def update(self, article_id: int, changes: dict[str, str]) -> Article | None:
+        if not changes:
+            return self.get(article_id)
+        row = self._session.execute(
+            update(ArticleRow)
+            .where(ArticleRow.id == article_id)
+            .values(**changes)
+            .returning(*_COLUMNS)
+        ).one_or_none()
+        self._session.commit()
+        return Article(*row) if row is not None else None
+
+    def delete(self, article_id: int) -> bool:
+        deleted = self._session.execute(
+            delete(ArticleRow).where(ArticleRow.id == article_id)
+        ).rowcount
+        self._session.commit()
+        return deleted == 1
