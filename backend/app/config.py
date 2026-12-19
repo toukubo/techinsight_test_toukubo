@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     model_revision: str = "587d8d6dcaec029a9779c2098d6af020e4a07c01"
     model_dir: str = "/models/voyage-4-nano"
     embedding_dim: int = 1024
+    # A longer body is cut at this number of tokens before it goes into the model.
+    embedding_max_tokens: int = 1024
 
     worker_interval_seconds: float = 5.0
     worker_batch_size: int = 16
