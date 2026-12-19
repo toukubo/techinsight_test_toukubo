@@ -1,0 +1,67 @@
+# v1. `docker compose up` runs the migration, imports the CSV when `articles`
+# is empty, and then starts the API and the screen.
+#
+# The user and the password of the database are for a local start only.
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://app:app@db:5432/techinsight
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: techinsight
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d techinsight"]
+      interval: 2s
+      retries: 30
+    # No port to the host: only the other services reach the database.
+
+  migrate:
+    build: ./backend
+    command: sh -c "alembic upgrade head && python -m app.seed /seed/articles.csv"
+    environment: *backend-env
+    volumes:
+      - ${SEED_DIR:-./data/seed}:/seed:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment: *backend-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  # Not started by `docker compose up`. Run the tests with:
+  #   docker compose --profile test run --rm test pytest
+  test:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      args:
+        INSTALL_DEV: "1"
+    environment: *backend-env
+    volumes:
+      - ${SEED_DIR:-./data/seed}:/seed:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

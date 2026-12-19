@@ -1,0 +1,32 @@
+.main {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #8884;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  gap: 8px;
+}
+
+.error {
+  color: #c62828;
+}

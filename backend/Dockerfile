@@ -34,6 +34,7 @@ snapshot_download( \
 COPY app ./app
 COPY alembic.ini ./
 COPY alembic ./alembic
+COPY tests ./tests
 
 # 4. Run time: no access to the Hugging Face Hub, and not as root.
 ENV HF_HUB_OFFLINE=1 \
