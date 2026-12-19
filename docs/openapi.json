@@ -302,7 +302,7 @@
           "search"
         ],
         "summary": "Search articles",
-        "description": "Returns the 10 closest articles. There is no paging.",
+        "description": "Returns the 10 closest articles. There is no paging.\n\n`semantic` always returns 10 articles when 10 are in search: there is no\ncutoff by `score`. `keyword` returns only the articles that have the words.",
         "operationId": "search_articles_search_get",
         "parameters": [
           {

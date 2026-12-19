@@ -14,6 +14,8 @@
 | `test_seed_bad_date_saves_nothing` | 日付の壊れた行が 1 つあれば、その行番号を出して止まり、1 件も保存しない(全体が 1 つの transaction) |
 | `test_next_id_after_seed_is_1001` | CSV の id を保ったまま取り込んだ後、次に作る記事の id は 1001 になる(採番を CSV の後ろに進めている) |
 
+この 3 件を選んだ理由: `docker compose up` を 2 回実行する、画面から記事を 1 件作る、という操作は利用者が最初に行う。そこで起きやすい不具合(件数の重複、途中まで保存された状態、id の衝突)を先に防ぐ。`COPY`、`ON CONFLICT`、id の採番の動きは実際の PostgreSQL でしか確かめられないため、mock は使わない。
+
 ### 1-2. 埋め込み worker(`backend/tests/test_worker.py`、4 件)
 
 | テスト | 守っていること |

@@ -29,7 +29,7 @@
 | [`api.html`](api.html) | ReDoc の画面。クローン後にブラウザで開く。 |
 | [`openapi.json`](openapi.json) | OpenAPI 3.1 の定義。FastAPI がコードから生成したもの。 |
 
-起動中は、同じ内容を API の `/docs`（Swagger UI）でも確認できる。
+起動中は、同じ内容を API の `/docs`（Swagger UI）でも確認できる。上記のapi.htmlはredocという類似の別ツールで静的ファイルとして生成したものです。htmlをダブルクリックでブラウザで開きます。
 
 再生成の手順（`backend/` のイメージ内で定義を出力し、HTML を作り直す）:
 
