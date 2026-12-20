@@ -3,6 +3,7 @@ import {
   getJson,
   patchJson,
   postJson,
+  SEARCH_BASE_URL,
 } from "@/shared/api/client";
 import type {
   Article,
@@ -56,5 +57,5 @@ export function searchArticles(
   mode: SearchMode,
 ): Promise<SearchResponse> {
   const params = new URLSearchParams({ q, mode });
-  return getJson<SearchResponse>(`/search?${params}`);
+  return getJson<SearchResponse>(`/search?${params}`, SEARCH_BASE_URL);
 }

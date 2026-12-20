@@ -24,6 +24,7 @@ services:
     # No port to the host: only the other services reach the database.
 
   migrate:
+    image: ${COMPOSE_PROJECT_NAME}-backend
     build: ./backend
     command: sh -c "alembic upgrade head && python -m app.seed /seed/articles.csv"
     environment: *backend-env
@@ -34,7 +35,8 @@ services:
         condition: service_healthy
 
   api:
-    build: ./backend
+    image: ${COMPOSE_PROJECT_NAME}-backend
+    pull_policy: never
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     environment: *backend-env
     ports:
@@ -43,15 +45,28 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # Makes the vectors for semantic search. It finds new and edited articles
-  # itself, every few seconds.
-  worker:
-    build: ./backend
-    command: python -m app.embedding_worker
+  # Each pair shares one image. Only the worker writes to LanceDB.
+  cdc-worker:
+    image: ${COMPOSE_PROJECT_NAME}-search
+    build: ./search
+    command: python -m app.cdc_worker
     environment: *backend-env
+    volumes:
+      - lancedb-data:/data/lancedb
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  search:
+    image: ${COMPOSE_PROJECT_NAME}-search
+    pull_policy: never
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - lancedb-data:/data/lancedb:ro
+    depends_on:
+      - cdc-worker
 
   frontend:
     build: ./frontend
@@ -59,6 +74,7 @@ services:
       - "3000:3000"
     depends_on:
       - api
+      - search
 
   # Not started by `docker compose up`. Run the tests with:
   #   docker compose --profile test run --rm test pytest
@@ -77,3 +93,4 @@ services:
 
 volumes:
   db-data:
+  lancedb-data:
