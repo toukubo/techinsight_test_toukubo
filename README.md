@@ -2,9 +2,11 @@
 
 STAR UP のコーディング試験「AI 搭載型ナレッジベース TechInsight」の提出物。技術記事 1,000 件の一覧・作成・編集・削除と、自然言語によるセマンティック検索およびキーワード検索を提供する。
 
-## Quick Start（v1）
+## v1
 
-必要なものは Docker（Docker Compose v2）のみである。
+※ 提出の最低要件を満たす v1 と、より幅広い要件を想定した v2 がある。
+
+事前にインストールが必要なものは Docker（Docker Compose v2）のみ
 
 ```
 git clone https://github.com/toukubo/techinsight_test_toukubo.git
@@ -18,14 +20,15 @@ docker compose up --build
 | http://localhost:8000/docs | API（Swagger UI） |
 
 - 起動時に、マイグレーションと初期データ（`data/seed/articles.csv`、1,000 件）の取り込みが自動で実行される。手動の操作はない。
-- 初回ビルドは、埋め込みモデル（約 700 MB）をイメージに同梱するため時間がかかる。
+- 初回ビルドは、埋め込みモデル（約 700 MB）をイメージに同梱する時間がイメージダウンロードに加えてかかる。
   - イメージの大きさは、バックエンドが約 2 GB、フロントエンドが約 0.8 GB、PostgreSQL が約 0.5 GB 。
-- 一覧とキーワード検索は、起動の直後から使える。セマンティック検索は、ワーカーが全記事のベクトルを作り終えると 1,000 件すべてが対象になる。ワーカーの起動から約 30 秒で完了する（開発機での実測値）。それまでの間は、ベクトルを作成済みの記事だけが検索結果に出る。
+- 一覧とキーワード検索は、起動の直後からアクセス可能。
+	- セマンティック検索は、ワーカーが全記事のベクトルを作り終えると 1,000 件すべてが対象になる。ワーカーの起動から約 30 秒で完了する（開発機での実測値）。それまでの間は、ベクトルを作成済みの記事だけが検索結果に出る。
 - 実行時に外部への通信は行わない。API キーも不要。
 - 動作を確認した環境は Apple Silicon の Mac（Docker Compose v5.1.2、OrbStack）。
   - x86-64（linux/amd64）向けのバックエンドのイメージも、ビルドと埋め込みモデルの読み込みを確認済み（Apple Silicon 上のエミュレーション）。
 
-## システム操作方法
+## システム操作方法（テストシナリオ例）
 
 1. http://localhost:3000 を開く。記事が新しい順に 20 件表示される。
 2. 検索欄に `how to manage state in React` と入力し、「セマンティック」で検索する。React の状態管理に関する記事が上位に出る。
@@ -106,8 +109,25 @@ compose.yaml  db / migrate / api / worker / frontend の 5 つのサービス
 
 ## AI を利用した範囲
 
-コミットに `Co-Authored-By` 行は付けていない。AI を利用した範囲は、v2 の完成時に記載する。
+独自に開発したハーネスで作業手順と確認結果を管理し、生成 AI をコパイロットとして利用した。設計案の比較、実装、テスト、動作検証、文書作成の一部を AI に依頼した。[実装内容の説明](docs/implementation_notes.md#開発時の-ai-利用)に、判断と作業の分担を記載した。
 
 ## v2（追加提出）
 
-v2 の完成時に記載する。v2 は、v1 と同じ URL・同じ JSON のまま、変更の検出、ベクトルの格納先、検索の実行場所を置き換える追加の構成である。採点の対象となる基準の版は、本ブランチ（`main`）の v1 である。
+**採点対象は `main` ブランチの v1（タグ `v1.0`）である。** v2 は、記事の保存と検索を疎結合化した追加実装である。データ基盤でのパイプライン処理や、データ量の増加への対応を想定している。PostgreSQL に保存された記事の変更を CDC ワーカーが読み取り、LanceDB に反映する。キーワード検索とセマンティック検索の両方がこの反映を待つため、保存直後は記事の詳細と検索結果が異なる場合がある。
+
+### v2 の起動方法
+
+v1 と v2 は同じポートを使うため、v1 が起動中なら v1 のディレクトリで `docker compose stop` を実行する。次に、v1 と v2 でデータベースを分けるため、リポジトリの親ディレクトリから別名のフォルダにクローンする。
+
+```sh
+git clone https://github.com/toukubo/techinsight_test_toukubo.git techinsight-v2
+cd techinsight-v2
+git switch v2 && docker compose up --build
+```
+
+[画面](http://localhost:3000)と[記事 API](http://localhost:8000/docs)の URL は v1 と同じである。v2 の[検索 API](http://localhost:8001/docs) はポート 8001 で動作する。初回はワーカーが記事を取り込むまで検索結果が空になることがある。
+
+- [v1.0 と v2.0 の差分](https://github.com/toukubo/techinsight_test_toukubo/compare/v1.0...v2.0)
+- [v2 の設計と 10 万件での計測結果](https://github.com/toukubo/techinsight_test_toukubo/blob/v2/docs/v2_architecture.md)
+- [34 問で比較した v1・v2 の検索評価](https://github.com/toukubo/techinsight_test_toukubo/blob/v2/docs/search_evaluation.md)
+- [v2 の未対応事項と、v2 に追従していない資料](https://github.com/toukubo/techinsight_test_toukubo/blob/v2/README.md#v2-の未対応事項とv2-に追従していない資料)
