@@ -1,4 +1,4 @@
-# v1. `docker compose up` runs the migration, imports the CSV when `articles`
+# v2. `docker compose up` runs the migration, imports the CSV when `articles`
 # is empty, and then starts the API and the screen.
 #
 # The user and the password of the database are for a local start only.
@@ -9,6 +9,8 @@ x-backend-env: &backend-env
 services:
   db:
     image: pgvector/pgvector:pg17
+    # Limit WAL retained for the slot if the CDC worker stops.
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_slot_wal_keep_size=1GB"]
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
