@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS dependencies
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.16 /uv /bin/uv
 
@@ -16,6 +16,13 @@ ARG INSTALL_DEV=0
 COPY pyproject.toml uv.lock ./
 RUN if [ "$INSTALL_DEV" = "1" ]; then uv sync --frozen; else uv sync --frozen --no-dev; fi
 
+# Tests use deterministic vectors and a temporary LanceDB.
+FROM dependencies AS test
+COPY app ./app
+RUN useradd --create-home --uid 1000 app
+USER app
+
+FROM dependencies AS runtime
 # 2. The embedding model, at the revision written in app/config.py.
 #    Only config.py is copied first, so a change of the other code
 #    does not download the model again.

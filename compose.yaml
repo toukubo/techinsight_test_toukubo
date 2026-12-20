@@ -91,6 +91,18 @@ services:
       db:
         condition: service_healthy
 
+  # docker compose --profile test run --rm --build search-test pytest
+  search-test:
+    profiles: ["test"]
+    build:
+      context: ./search
+      target: test
+      args:
+        INSTALL_DEV: "1"
+    volumes:
+      - ./search/tests:/srv/search/tests:ro
+    network_mode: none
+
 volumes:
   db-data:
   lancedb-data:
