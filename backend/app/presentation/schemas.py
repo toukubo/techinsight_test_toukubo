@@ -64,31 +64,6 @@ class ArticleList(BaseModel):
     total: int = Field(description="The number of articles that match, over all pages.")
 
 
-class SearchResult(BaseModel):
-    """One search hit. The whole body comes from GET /articles/{article_id}."""
-
-    id: int
-    title: str
-    author: str
-    category: Category
-    published_at: datetime = Field(description="Always with the offset +09:00.")
-    snippet: str = Field(description="The first 200 characters of the body.")
-    score: float = Field(
-        description=(
-            "Higher is closer. It only orders the hits of one response: "
-            "it is not a probability and is not comparable between responses."
-        )
-    )
-
-    @field_serializer("published_at")
-    def _published_at_in_jst(self, value: datetime) -> str:
-        return value.astimezone(JST).isoformat()
-
-
-class SearchResponse(BaseModel):
-    items: list[SearchResult] = Field(description="At most 10 hits, the closest first.")
-
-
 class ErrorMessage(BaseModel):
     """The error body of FastAPI's HTTPException (for example a 404)."""
 

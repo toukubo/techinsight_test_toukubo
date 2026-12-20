@@ -47,9 +47,6 @@ class SqlArticleRepository:
         ).one_or_none()
         return Article(*row) if row is not None else None
 
-    # The 3 methods below write `articles` only. The vector of an article is
-    # written by the embedding worker, and deleted by ON DELETE CASCADE.
-
     def add(
         self,
         *,

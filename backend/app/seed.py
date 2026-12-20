@@ -5,7 +5,7 @@ Run as: python -m app.seed /seed/articles.csv
 It imports only when `articles` is empty, so a second start changes nothing
 and the edits made on the screen stay. Everything runs in one transaction:
 a bad row stops the import and nothing is saved. No vectors are made here;
-the embedding worker finds the new articles on its own.
+the CDC worker reads the inserts from the WAL.
 """
 
 import csv

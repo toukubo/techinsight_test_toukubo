@@ -113,7 +113,7 @@ def update_article(
     summary="Delete an article",
 )
 def delete_article(article_id: ArticleId, repository: Repository) -> None:
-    """The article leaves search at once: its vector is deleted with it."""
+    """The CDC worker removes the article from search asynchronously."""
     try:
         usecases.delete_article(repository, article_id)
     except ArticleNotFound:

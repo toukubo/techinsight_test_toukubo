@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
 
-# One synchronous Engine per process (API, worker, import, Alembic).
+# One synchronous Engine per process (API, import, Alembic).
 engine = sqlalchemy.create_engine(settings.database_url, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
