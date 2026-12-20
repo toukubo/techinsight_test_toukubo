@@ -84,6 +84,7 @@ python3 scripts/search_check.py   # 4 つの検索語の結果を、2 つのモ�
 | [docs/implementation_notes.md](docs/implementation_notes.md) | 実装内容の説明（UI/UX、DB、チーム開発、保守・拡張性、その他の 5 つの観点） |
 | [docs/architecture.md](docs/architecture.md) | 設計の判断と理由、ディレクトリ構成、想定する規模ごとの変更点 |
 | [docs/requirements.md](docs/requirements.md) | 要件と機能の一覧、実装しなかった機能とその理由、導入を検討する条件 |
+| [検索評価](docs/search_evaluation.md) | 34 問で比較した v1・v2 の検索精度、編集の反映時間、応答時間 |
 | [docs/test_list.md](docs/test_list.md) | テストの一覧、書かなかったテストとその理由、画面の確認手順 |
 
 ## ディレクトリ
