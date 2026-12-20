@@ -41,6 +41,9 @@ export function ArticleListView() {
   const [notice, setNotice] = useState("");
   // Counted up to read the same page of the list again.
   const [reload, setReload] = useState(0);
+  // Counted up to run the search on the screen again: a submit of the same
+  // text, a save, a delete.
+  const [searchRun, setSearchRun] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,14 +93,22 @@ export function ArticleListView() {
       setCategory(null);
     }
     setReload((count) => count + 1);
+    setSearchRun((count) => count + 1);
   };
 
-  // After a delete the detail view closes and the list is read again.
+  // After a delete the detail view closes. The list and the search results
+  // on the screen are read again.
   const onDeleted = () => {
     setOpenId(null);
     setNotice("");
     setState({ status: "loading" });
     setReload((count) => count + 1);
+    setSearchRun((count) => count + 1);
+  };
+
+  const onSearch = (text: string) => {
+    setQuery(text);
+    setSearchRun((count) => count + 1);
   };
 
   const total = state.status === "ready" ? state.data.total : 0;
@@ -124,11 +135,11 @@ export function ArticleListView() {
         </p>
       )}
 
-      <SearchBox mode={mode} onSearch={setQuery} onModeChange={setMode} />
+      <SearchBox mode={mode} onSearch={onSearch} onModeChange={setMode} />
 
       {query !== "" && (
         <SearchResults
-          key={`${mode}:${query}`}
+          key={`${mode}:${query}:${searchRun}`}
           q={query}
           mode={mode}
           onSelect={setOpenId}
