@@ -27,7 +27,7 @@
 
 ### 1-3. 記事 API(`backend/tests/test_articles_api.py`、21 件)
 
-| テス | 守ってトいること |
+| テスト | 守っていること |
 |---|---|
 | `test_list_total_counts_all_pages` | `total` は今のページの件数ではなく、条件に合う全件の数 |
 | `test_list_is_newest_first_and_larger_id_first_at_the_same_time` | 一覧は `published_at` の新しい順。同じ時刻なら id の大きい順(順序が毎回同じ) |
@@ -84,7 +84,7 @@
 | migration を戻す(downgrade) | migration は 1 つだけで、v1 では戻す運用をしない |
 | スマートフォンの幅での画面 | 手でも確認していない。対象は PC の browser |
 | CORS(許可していない origin からの呼び出し) | 設定は 1 行(`http://localhost:3000` のみ)で、FastAPI の middleware に任せている |
-| 壊れた CSV の他の形(列の不足、重複した id、空のタイトル) | 日付の壊れた行の 1 件で「1 行でも壊れていれば全体を保存しない」経路を守っている。他の形も同じ経路を通る |
+| 壊れた CSV の他の形(列の不足、重複した id、空のタイトル) | 列の不足と空のタイトルは `read_rows` で `BadRow` になり、日付の壊れた行と同じく全体を保存しない。一方、重複した id は `read_rows` で止めず、`INSERT ... ON CONFLICT (id) DO NOTHING` で重複分を飛ばして残りを保存する |
 
 ## 3. test run 
 
