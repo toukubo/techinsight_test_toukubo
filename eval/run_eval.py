@@ -99,7 +99,7 @@ def wait_for_index(search_url, article_id, text, start):
 
 
 def measure_edit(article_url, search_url):
-    before = "Orchid cultivation in tropical greenhouses"
+    before = "PostgreSQL query optimization using composite indexes and execution plans"
     after = "Balcony tomatoes and heirloom vegetable gardening"
     article = request(f"{article_url}/articles", "POST", {
         "title": "Temporary search evaluation",
@@ -110,6 +110,15 @@ def measure_edit(article_url, search_url):
     try:
         # Ensure the worker has processed the insert before sending the edit.
         wait_for_index(search_url, article_id, before, time.perf_counter())
+        # v1 can serve the new snippet with the old vector. Require a new
+        # top-ten entry, not just a change in the text of an existing hit.
+        for mode in MODES:
+            if any(hit["id"] == article_id for hit in search(search_url, mode, after)):
+                raise RuntimeError(
+                    f"Invalid edit probe: article {article_id} already in {mode} "
+                    "top 10 for the post-edit query"
+                )
+
         start = time.perf_counter()
         request(url, "PATCH", {"content": after})
         return wait_for_index(search_url, article_id, after, start)
