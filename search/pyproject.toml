@@ -1,0 +1,38 @@
+[project]
+name = "techinsight-search"
+version = "0.1.0"
+description = "TechInsight search API and CDC worker"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "psycopg[binary]>=3.2,<4",
+    "lancedb",
+    "pyarrow",
+    "numpy",
+    "pydantic-settings",
+    "transformers==4.57.6",
+    "huggingface_hub",
+    "torch",
+]
+
+# torch は CPU 版のみを使う。GPU 用のパッケージを入れないため、専用の index から取得する。
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# The image is read-only for the user `app`: no cache folder.
+addopts = "-p no:cacheprovider"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
