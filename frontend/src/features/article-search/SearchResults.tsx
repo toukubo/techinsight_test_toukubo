@@ -18,8 +18,9 @@ type Props = {
   onSelect: (id: number) => void;
 };
 
-// The parent gives this component a `key` made of `q` and `mode`, so a new
-// search starts from the state "loading".
+// The parent gives this component a `key` made of `q`, `mode` and a counter,
+// so a new search, and the same search run again, start from the state
+// "loading".
 export function SearchResults({ q, mode, onSelect }: Props) {
   const [state, setState] = useState<State>({ status: "loading" });
 
