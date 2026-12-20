@@ -24,7 +24,7 @@ services:
     # No port to the host: only the other services reach the database.
 
   migrate:
-    image: ${COMPOSE_PROJECT_NAME}-backend
+    image: ${COMPOSE_PROJECT_NAME:-techinsight-v2}-backend
     build: ./backend
     command: sh -c "alembic upgrade head && python -m app.seed /seed/articles.csv"
     environment: *backend-env
@@ -35,7 +35,7 @@ services:
         condition: service_healthy
 
   api:
-    image: ${COMPOSE_PROJECT_NAME}-backend
+    image: ${COMPOSE_PROJECT_NAME:-techinsight-v2}-backend
     pull_policy: never
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     environment: *backend-env
@@ -47,7 +47,7 @@ services:
 
   # Each pair shares one image. Only the worker writes to LanceDB.
   cdc-worker:
-    image: ${COMPOSE_PROJECT_NAME}-search
+    image: ${COMPOSE_PROJECT_NAME:-techinsight-v2}-search
     build: ./search
     command: python -m app.cdc_worker
     environment: *backend-env
@@ -58,7 +58,7 @@ services:
         condition: service_completed_successfully
 
   search:
-    image: ${COMPOSE_PROJECT_NAME}-search
+    image: ${COMPOSE_PROJECT_NAME:-techinsight-v2}-search
     pull_policy: never
     command: uvicorn app.main:app --host 0.0.0.0 --port 8001
     ports:
